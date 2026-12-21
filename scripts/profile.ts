@@ -6,7 +6,7 @@
  *
  * The record is `PROFILE_PROJECTS_URL` (default: jkrumm.com/projects.json). A release's date and
  * note come from the project's GitHub Releases (`PROFILE_GITHUB_API`); a release GitHub does not
- * know is left out. A failed fetch or an empty record exits 1 and leaves the README as it is.
+ * know (404) is left out; any other GitHub error fails the run. A failed fetch or an empty record exits 1 and leaves the README as it is.
  */
 
 export const FIRST_LINE =
@@ -78,7 +78,8 @@ function item(p: Project, children: Map<string, Project[]>, depth: number): stri
   return out
 }
 
-function section(heading: string, projects: Project[], all: Set<string>): string[] {
+function section(heading: string, projects: Project[]): string[] {
+  const all = new Set(projects.map((p) => p.id))
   const children = new Map<string, Project[]>()
   const roots: Project[] = []
   for (const p of projects) {
@@ -93,11 +94,9 @@ function section(heading: string, projects: Project[], all: Set<string>): string
 
 /** The text between the markers, without the markers. */
 export function render(projects: Project[], releases: Release[]): string {
-  const ids = new Set(projects.map((p) => p.id))
-  const lines = [
-    ...section('Products', projects.filter((p) => p.group === 'product'), ids),
-    ...section('Stack', projects.filter((p) => p.group === 'stack'), ids),
-  ]
+  // A child nests only under a parent of its own group; a parent in the other group makes it a root, so no entry is lost.
+  const group = (name: Project['group']) => projects.filter((p) => p.group === name)
+  const lines = [...section('Products', group('product')), ...section('Stack', group('stack'))]
   const recent = [...releases].sort((a, b) => b.date.localeCompare(a.date)).slice(0, RECENT)
   if (recent.length > 0) {
     lines.push('### Recent releases', '')
@@ -150,7 +149,8 @@ export async function releasesOf(projects: Project[], api: string, token: string
       const version = p.release.replace(/^v/, '')
       for (const tag of [`v${version}`, version]) {
         const res = await get(`${api}/repos/${slug}/releases/tags/${tag}`, { headers })
-        if (!res.ok) continue
+        if (res.status === 404) continue
+        if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${slug} ${tag}`)
         const r = (await res.json()) as { published_at?: string | null; html_url?: string; body?: string | null }
         if (!r.published_at || !r.html_url) return null
         return { title: p.title, version: `v${version}`, date: r.published_at, note: noteOf(r.body), url: r.html_url }

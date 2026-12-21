@@ -56,6 +56,13 @@ describe('render', () => {
   test('a child is indented under its parent and falls back to the repo link', () => {
     expect(out).toContain('  - [FPP App](https://github.com/jkrumm/fpp-app) — The app. `beta`')
   })
+  test('a child whose parent is in the other group is not lost', () => {
+    const odd: Project[] = [
+      { ...base, id: 'a', title: 'A', line: 'a.', state: 'live', group: 'product' },
+      { ...base, id: 'b', title: 'B', line: 'b.', state: 'live', group: 'stack', parent: 'a' },
+    ]
+    expect(render(odd, [])).toContain('- B — b.')
+  })
   test('no releases, no heading', () => {
     expect(out).not.toContain('Recent releases')
   })
@@ -110,6 +117,13 @@ describe('releasesOf', () => {
     const out = await releasesOf(projects, 'https://api.example', 'tok', get)
     expect(out).toEqual([{ title: 'FreePlanningPoker', version: 'v1.2.0', date: '2026-12-01T00:00:00Z', note: 'What changed', url: 'https://gh/r' }])
     expect(seen).toEqual(['https://api.example/repos/jkrumm/fpp/releases/tags/v1.2.0', 'https://api.example/repos/jkrumm/fpp/releases/tags/1.2.0'])
+  })
+})
+
+describe('releasesOf errors', () => {
+  test('a GitHub error other than 404 rejects', async () => {
+    const get = async () => new Response('', { status: 503 })
+    await expect(releasesOf(projects, 'https://api.example', undefined, get)).rejects.toThrow('503')
   })
 })
 
