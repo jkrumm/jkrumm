@@ -5,6 +5,7 @@ deploy:
   mode: none # the README on the default branch is what GitHub shows on the profile
 ship:
   - { via: push }
+ciWorkflow: check.yml # CI after the push: check.yml runs make check; profile.yml is the daily rewrite
 signals:
   github:
     author: jkrumm

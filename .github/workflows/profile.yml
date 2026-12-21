@@ -1,0 +1,40 @@
+name: profile
+
+# Rewrites the README block from jkrumm.com/projects.json. The commit's push starts no workflow
+# (GITHUB_TOKEN pushes never do); the message still says [skip ci]. A schedule is paused after 60 days without
+# activity in the repo: a stale README is the signal, no keep-alive commit exists.
+on:
+  schedule:
+    - cron: '23 6 * * *' # 06:23 UTC, after the mini's 05:50 job that refreshes the record
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One rewrite at a time, and a started push is never cancelled.
+concurrency:
+  group: profile
+  cancel-in-progress: false
+
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun scripts/profile.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: commit the README when it changed
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README.md unchanged"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: refresh the profile from the project record [skip ci]' -- README.md
+          git push
