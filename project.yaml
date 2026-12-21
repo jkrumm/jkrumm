@@ -1,0 +1,11 @@
+# How the factory ships this project (software-factory docs/design.md §9).
+apiVersion: factory/v2
+name: jkrumm
+deploy:
+  mode: none # the README on the default branch is what GitHub shows on the profile
+ship:
+  - { via: push }
+signals:
+  github:
+    author: jkrumm
+    since: 2026-12-21T00:00:00Z
