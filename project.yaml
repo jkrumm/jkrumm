@@ -1,4 +1,4 @@
-# How the factory ships this project (software-factory docs/design.md §9).
+# How the factory ships this project.
 apiVersion: factory/v2
 name: jkrumm
 deploy:
