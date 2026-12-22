@@ -2,6 +2,13 @@ Tech Lead at IU International University · Software Architecture · Agentic Eng
 
 I'm building a fully autonomous software factory, with all the pieces within it and all the products it builds. Basalt UI handles the styling, RollHook the deployment. I build it alone beside my tech lead job, and most of it is open source.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://jkrumm.com/diagrams/setup-5.dark.svg">
+    <img src="https://jkrumm.com/diagrams/setup-5.light.svg" width="480" alt="The circle a change runs in: the software factory on a Mac mini starts agents, their work goes to GitHub, RollHook deploys it to the VPS, and telemetry from the products comes back to the factory as new work.">
+  </picture>
+</p>
+
 <!-- projects:start -->
 ### Products
 
