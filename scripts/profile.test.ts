@@ -28,40 +28,53 @@ const projects: Project[] = [
       { label: 'unfetched', text: null },
     ],
     release: '1.2.0',
+    uses: ['rollhook', 'gone'],
   },
   { ...base, id: 'fpp-app', title: 'FPP App', line: 'The app.', text: 'hidden text', state: 'beta', group: 'product', parent: 'fpp', repo: 'https://github.com/jkrumm/fpp-app' },
   { ...base, id: 'secret', title: 'Secret', line: 'Private.', state: 'building', group: 'product', text: 'not shown' },
-  { ...base, id: 'roll', title: 'RollHook', line: 'Rolling deploys.', state: 'live', group: 'stack', text: 'stack text', site: 'https://rollhook.example' },
+  { ...base, id: 'rollhook', title: 'RollHook', line: 'Rolling deploys.', state: 'live', group: 'stack', text: 'stack text', site: 'https://rollhook.example' },
 ]
 
 const readme = `${FIRST_LINE}\n\n${START}\nold\n${END}\n\nfooter\n`
 
 describe('render', () => {
   const out = render(projects, [])
-  test('headings and one line per project', () => {
-    expect(out).toContain('### Products')
-    expect(out).toContain('### Stack')
-    expect(out).toContain('- [FreePlanningPoker](https://fpp.example) — Planning poker, free.')
-    expect(out).toContain('- Secret — Private. `building`')
-    expect(out).toContain('- [RollHook](https://rollhook.example) — Rolling deploys.')
+  const rowOf = (title: string) => out.split('\n').find((l) => l.startsWith('|') && l.includes(title)) ?? ''
+  test('two tables, one row per project', () => {
+    expect(out).toMatch(/### Products\n\n\| Project(&nbsp;)+ \| What it is \| Now \|\n\|-\|-\|-\|\n/)
+    expect(out).toContain('### The stack behind them')
+    expect(out.split('\n').filter((l) => l.startsWith('| ') && l.includes('**'))).toHaveLength(4)
+    expect(rowOf('RollHook')).toBe('| **[RollHook](https://rollhook.example)** | Rolling deploys.<br><sub>stack text</sub> |  |')
   })
-  test('a live product carries text and figures, nothing else does', () => {
-    expect(out).toContain('Open a room, estimate together.')
-    expect(out).toContain('**10k** users')
+  test('a row holds the site, the code, the text, the figures and the version', () => {
+    expect(rowOf('FreePlanningPoker')).toBe(
+      '| **[FreePlanningPoker](https://fpp.example)**<br><sub>[Code](https://github.com/jkrumm/fpp)</sub> | Planning poker, free.<br><sub>Open a room, estimate together.</sub><br><sub>Shipped with [RollHook](https://rollhook.example)</sub> | **10k**&nbsp;users<br>v1.2.0 |',
+    )
     expect(out).not.toContain('unfetched')
-    expect(out).not.toContain('hidden text')
-    expect(out).not.toContain('not shown')
-    expect(out).not.toContain('stack text')
   })
-  test('a child is indented under its parent and falls back to the repo link', () => {
-    expect(out).toContain('  - [FPP App](https://github.com/jkrumm/fpp-app) — The app. `beta`')
+  test('a project with neither site nor repo has no link, and its state shows', () => {
+    expect(rowOf('Secret')).toBe('| **Secret** | Private.<br><sub>not shown</sub> | `building` |')
+  })
+  test('a child follows its parent and falls back to the repo link', () => {
+    const rows = out.split('\n').filter((l) => l.startsWith('| '))
+    expect(rows.findIndex((l) => l.includes('FPP App'))).toBe(rows.findIndex((l) => l.includes('FreePlanningPoker')) + 1)
+    expect(rowOf('FPP App')).toStartWith('| ↳ **[FPP App](https://github.com/jkrumm/fpp-app)**')
+  })
+  test('live comes before beta, building and personal', () => {
+    const p = (id: string, state: Project['state']): Project => ({ ...base, id, title: id, line: 'x.', state, group: 'product' })
+    const text = render([p('mine', 'personal'), p('next', 'building'), p('out', 'live')], [])
+    expect([...text.matchAll(/\*\*(mine|next|out)\*\*/g)].map((m) => m[1])).toEqual(['out', 'next', 'mine'])
+  })
+  test('a pipe in the record does not end its cell', () => {
+    const odd: Project = { ...base, id: 'a', title: 'A', line: 'one | two.', state: 'live', group: 'product' }
+    expect(render([odd], [])).toContain('one \\| two.')
   })
   test('a child whose parent is in the other group is not lost', () => {
     const odd: Project[] = [
       { ...base, id: 'a', title: 'A', line: 'a.', state: 'live', group: 'product' },
       { ...base, id: 'b', title: 'B', line: 'b.', state: 'live', group: 'stack', parent: 'a' },
     ]
-    expect(render(odd, [])).toContain('- B — b.')
+    expect(render(odd, [])).toContain('| **B** | b. |  |')
   })
   test('no releases, no heading', () => {
     expect(out).not.toContain('Recent releases')
@@ -75,10 +88,10 @@ describe('render', () => {
       url: `https://example.com/${i}`,
     }))
     const text = render(projects, releases)
-    const lines = text.split('\n').filter((l) => /^- \[P\d\]/.test(l))
+    const lines = text.split('\n').filter((l) => /^- \[P\d /.test(l))
     expect(lines).toHaveLength(5)
-    expect(lines[0]).toBe('- [P6](https://example.com/6) v1.6.0 · 2026-12-07 — Shiny')
-    expect(lines[4]).toContain('[P2]')
+    expect(lines[0]).toBe('- [P6 v1.6.0](https://example.com/6) · 2026-12-07 · Shiny')
+    expect(lines[4]).toContain('[P2 ')
   })
 })
 
@@ -117,6 +130,14 @@ describe('releasesOf', () => {
     const out = await releasesOf(projects, 'https://api.example', 'tok', get)
     expect(out).toEqual([{ title: 'FreePlanningPoker', version: 'v1.2.0', date: '2026-12-01T00:00:00Z', note: 'What changed', url: 'https://gh/r' }])
     expect(seen).toEqual(['https://api.example/repos/jkrumm/fpp/releases/tags/v1.2.0', 'https://api.example/repos/jkrumm/fpp/releases/tags/1.2.0'])
+  })
+})
+
+describe('release notes', () => {
+  test('a changie heading loses its version and date', async () => {
+    const get = async () => Response.json({ published_at: '2026-12-01T00:00:00Z', html_url: 'https://gh/r', body: '## 1.2.0 - 2026-12-01 — Faster rooms\n' })
+    const [release] = await releasesOf([projects[0]!], 'https://api.example', undefined, get)
+    expect(release?.note).toBe('Faster rooms')
   })
 })
 
