@@ -14,10 +14,11 @@ I'm building a fully autonomous software factory, with all the pieces within it 
 
 | Project&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | Now |
 |-|-|-|
-| **[Free Planning Poker](https://free-planning-poker.com)**<br><sub>[Code](https://github.com/jkrumm/free-planning-poker)</sub> | Straightforward sprint planning poker. No sign-up, unlimited votes.<br><sub>Open a room, share the link, everyone picks a card and all turn at once. Free, open source, no ads.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com), shipped with [RollHook](https://rollhook.com)</sub> | **20k**&nbsp;users<br>**173k**&nbsp;votes<br>v8.5.0 |
+| **[Free Planning Poker](https://free-planning-poker.com)**<br><sub>[Code](https://github.com/jkrumm/free-planning-poker)</sub> | Straightforward sprint planning poker. No sign-up, unlimited votes.<br><sub>Open a room, share the link, everyone picks a card and all turn at once. Free, open source, no ads.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com), shipped with [RollHook](https://rollhook.com)</sub> | **20k**&nbsp;users<br>**149k**&nbsp;votes<br>v8.5.0 |
 | **[ntfy-mac](https://github.com/jkrumm/ntfy-mac)** | Native macOS notifications for your ntfy server.<br><sub>A menu bar app that keeps the stream open, recovers messages missed offline and drops duplicates. A full CLI for scripts and agents.</sub> | v2.4.0 |
-| **[RollHook](https://rollhook.com)**<br><sub>[Code](https://github.com/jkrumm/rollhook)</sub> | Rolling zero-downtime Docker Compose deployments.<br><sub>A small service on your own server. The new container must pass its health check before the old one stops. One Go binary, no config file, no account.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | v1.30.0 |
+| **[RollHook](https://rollhook.com)**<br><sub>[Code](https://github.com/jkrumm/rollhook)</sub> | Rolling zero-downtime Docker Compose deployments.<br><sub>A small service on your own server. The new container must pass its health check before the old one stops. One Go binary, no config file, no account.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | v1.31.0 |
 | **ShutterFlow** | Photography workflow in one tool: import, cull, back up, publish.<br><sub>A desktop app for people who shoot JPEG plus RAW. Every copy is hash-verified, a culled photo goes to a trash and is never deleted. Free.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com), shipped with [RollHook](https://rollhook.com)</sub> | `building` |
+| **WeatherOrb** | Global mid-range weather forecast. Multi-model, multi-resolution blend for every weather domain.<br><sub>One forecast for sky and sea, blended from the models of many weather services and weighted by measured error at stations and buoys.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | `building` |
 | **[Iris](https://github.com/jkrumm/iris)** | Native iPhone and Mac voice dictation for your Hermes agent.<br><sub>Speak a memo, the agent acts on it and reports back. It can ask you questions with options and a deadline.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | `personal` |
 
 ### Stack
@@ -33,7 +34,7 @@ I'm building a fully autonomous software factory, with all the pieces within it 
 
 ### Recent releases
 
-- [RollHook v1.30.0](https://github.com/jkrumm/rollhook/releases/tag/v1.30.0) · 2026-12-21 · Deploy diagnostics and push tokens
+- [RollHook v1.31.0](https://github.com/jkrumm/rollhook/releases/tag/v1.31.0) · 2026-12-22 · A dashboard that answers
 - [ntfy-mac v2.4.0](https://github.com/jkrumm/ntfy-mac/releases/tag/v2.4.0) · 2026-12-17 · Read below the list
 - [Free Planning Poker v8.5.0](https://github.com/jkrumm/free-planning-poker/releases/tag/8.5.0) · 2026-05-21 · Observability Platform & Monorepo Foundation
 <!-- projects:end -->
