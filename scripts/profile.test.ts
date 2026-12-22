@@ -39,7 +39,7 @@ const readme = `${FIRST_LINE}\n\n${START}\nold\n${END}\n\nfooter\n`
 
 describe('render', () => {
   const out = render(projects, [])
-  const rowOf = (title: string) => out.split('\n').find((l) => l.startsWith('|') && l.includes(title)) ?? ''
+  const rowOf = (title: string) => out.split('\n').find((l) => l.startsWith('|') && new RegExp(`\\*\\*\\[?${title}`).test(l)) ?? ''
   test('two tables, one row per project', () => {
     expect(out).toMatch(/### Products\n\n\| Project(&nbsp;)+ \| What it is \| Now \|\n\|-\|-\|-\|\n/)
     expect(out).toContain('### The stack behind them')
