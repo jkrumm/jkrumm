@@ -91,6 +91,7 @@ function row(p: Project, all: Map<string, Project>, child: boolean): string {
   return `| ${name}${code} | ${what} | ${facts(p)} |`
 }
 
+/** Rows keep the record's order, which is the home page's (`ordered()` in jkrumm.com). */
 function section(heading: string, projects: Project[], all: Map<string, Project>): string[] {
   const inGroup = new Set(projects.map((p) => p.id))
   const isChild = (p: Project) => p.parent !== null && inGroup.has(p.parent)
@@ -99,14 +100,9 @@ function section(heading: string, projects: Project[], all: Map<string, Project>
     rows.push(row(p, all, child))
     for (const c of projects) if (c.parent === p.id) add(c, true)
   }
-  for (const p of ranked(projects.filter((q) => !isChild(q)))) add(p, false)
+  for (const p of projects) if (!isChild(p)) add(p, false)
   return rows.length === 0 ? [] : [`### ${heading}`, '', HEADER, '|-|-|-|', ...rows, '']
 }
-
-/** Live before beta before building before personal; inside a state the record's order. */
-const STATES: Project['state'][] = ['live', 'beta', 'building', 'personal']
-const ranked = (projects: Project[]) =>
-  [...projects].sort((a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state))
 
 /** The text between the markers, without the markers. */
 export function render(projects: Project[], releases: Release[]): string {
@@ -115,7 +111,7 @@ export function render(projects: Project[], releases: Release[]): string {
   const group = (name: Project['group']) => projects.filter((p) => p.group === name)
   const lines = [
     ...section('Products', group('product'), all),
-    ...section('The stack behind them', group('stack'), all),
+    ...section('Stack', group('stack'), all),
   ]
   const recent = [...releases].sort((x, y) => y.date.localeCompare(x.date)).slice(0, RECENT)
   if (recent.length > 0) {

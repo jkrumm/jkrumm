@@ -1,6 +1,6 @@
 Tech Lead at IU International University · Software Architecture · Agentic Engineering
 
-I build a few products alone, beside my tech lead job, and the tools that build, style and deploy them: Basalt UI for design, RollHook for deploys, Software Factory for agents. Most is open source.
+I'm building a fully autonomous software factory, with all the pieces within it and all the products it builds. Basalt UI handles the styling, RollHook the deployment. I build it alone beside my tech lead job, and most of it is open source.
 
 <!-- projects:start -->
 ### Products
@@ -13,16 +13,16 @@ I build a few products alone, beside my tech lead job, and the tools that build,
 | **ShutterFlow** | Photography workflow in one tool: import, cull, back up, publish.<br><sub>A desktop app for people who shoot JPEG plus RAW. Every copy is hash-verified, a culled photo goes to a trash and is never deleted. Free.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com), shipped with [RollHook](https://rollhook.com)</sub> | `building` |
 | **[Iris](https://github.com/jkrumm/iris)** | Native iPhone and Mac voice dictation for your Hermes agent.<br><sub>Speak a memo, the agent acts on it and reports back. It can ask you questions with options and a deadline.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | `personal` |
 
-### The stack behind them
+### Stack
 
 | Project&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | Now |
 |-|-|-|
+| **[Software Factory](https://software-factory.jkrumm.com)**<br><sub>[Code](https://github.com/jkrumm/software-factory)</sub> | Reference software factory with maximal agent autonomy.<br><sub>You plan and decide. Agents build, ship and verify. Code supervises them.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | `personal` |
+| **[Agent Workflows](https://github.com/jkrumm/agent-workflows)** | Effective OpenCode agent workflows: research, review, observability, briefings, podcasts, writing.<br><sub>About three dozen typed and evaluated workflows behind one CLI, used by Claude Code, chat agents and scheduled jobs alike.</sub> | `personal` |
 | **[Basalt UI](https://basalt-ui.com)**<br><sub>[Code](https://github.com/jkrumm/basalt-ui)</sub> | UI framework for agents. Dashboards, docs and landing pages in one design language.<br><sub>Your agent builds them. Skills, rules and lint keep them rock solid. Web today, native desktop and phone are coming.</sub><br><sub>Shipped with [RollHook](https://rollhook.com)</sub> | `beta` |
 | ↳ **[Basalt Draw](https://draw.basalt-ui.com)**<br>&emsp;<sub>[Code](https://github.com/jkrumm/basalt-ui-draw)</sub> | File-first drawing workspace around Excalidraw, in the Basalt look.<br><sub>Open a folder of .excalidraw files in the browser, or draw in the hosted app, where files stay in your browser. A CLI lets an agent read, change, lint and render each drawing.</sub><br><sub>Shipped with [RollHook](https://rollhook.com)</sub> | `beta` |
 | ↳ **[Basalt Obsidian](https://vault.basalt-ui.com)**<br>&emsp;<sub>[Code](https://github.com/jkrumm/basalt-ui-obsidian)</sub> | Obsidian vaults on the web. Framework-free parser plus React reader components.<br><sub>A parser turns a vault folder into notes, resolved wikilinks, backlinks and tags. React components show them with search, in the basalt-ui look. A demo app works offline.</sub> | `beta` |
 | ↳ **[Basalt Server](https://basalt-ui.com)**<br>&emsp;<sub>[Code](https://github.com/jkrumm/basalt-server)</sub> | Highly opinionated Bun and Elysia servers: Effect, OpenTelemetry, test suite, linting.<br><sub>Installed as npm packages. One command starts a server that passes its checks, another audits an existing one.</sub> |  |
-| **[Agent Workflows](https://github.com/jkrumm/agent-workflows)** | Effective OpenCode agent workflows: research, review, observability, briefings, podcasts, writing.<br><sub>About three dozen typed and evaluated workflows behind one CLI, used by Claude Code, chat agents and scheduled jobs alike.</sub> | `personal` |
-| **[Software Factory](https://software-factory.jkrumm.com)**<br><sub>[Code](https://github.com/jkrumm/software-factory)</sub> | Reference software factory with maximal agent autonomy.<br><sub>You plan and decide. Agents build, ship and verify. Code supervises them.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | `personal` |
 
 ### Recent releases
 

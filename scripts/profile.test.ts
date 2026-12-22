@@ -42,7 +42,7 @@ describe('render', () => {
   const rowOf = (title: string) => out.split('\n').find((l) => l.startsWith('|') && new RegExp(`\\*\\*\\[?${title}`).test(l)) ?? ''
   test('two tables, one row per project', () => {
     expect(out).toMatch(/### Products\n\n\| Project(&nbsp;)+ \| What it is \| Now \|\n\|-\|-\|-\|\n/)
-    expect(out).toContain('### The stack behind them')
+    expect(out).toContain('### Stack')
     expect(out.split('\n').filter((l) => l.startsWith('| ') && l.includes('**'))).toHaveLength(4)
     expect(rowOf('RollHook')).toBe('| **[RollHook](https://rollhook.example)** | Rolling deploys.<br><sub>stack text</sub> |  |')
   })
@@ -60,10 +60,10 @@ describe('render', () => {
     expect(rows.findIndex((l) => l.includes('FPP App'))).toBe(rows.findIndex((l) => l.includes('FreePlanningPoker')) + 1)
     expect(rowOf('FPP App')).toStartWith('| ↳ **[FPP App](https://github.com/jkrumm/fpp-app)**')
   })
-  test('live comes before beta, building and personal', () => {
+  test("rows keep the record's order", () => {
     const p = (id: string, state: Project['state']): Project => ({ ...base, id, title: id, line: 'x.', state, group: 'product' })
     const text = render([p('mine', 'personal'), p('next', 'building'), p('out', 'live')], [])
-    expect([...text.matchAll(/\*\*(mine|next|out)\*\*/g)].map((m) => m[1])).toEqual(['out', 'next', 'mine'])
+    expect([...text.matchAll(/\*\*(mine|next|out)\*\*/g)].map((m) => m[1])).toEqual(['mine', 'next', 'out'])
   })
   test('a pipe in the record does not end its cell', () => {
     const odd: Project = { ...base, id: 'a', title: 'A', line: 'one | two.', state: 'live', group: 'product' }
