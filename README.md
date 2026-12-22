@@ -1,17 +1,32 @@
 Tech Lead at IU International University · Software Architecture · Agentic Engineering
 
+I build a few products alone, beside my tech lead job, and the tools that build, style and deploy them: Basalt UI for design, RollHook for deploys, Software Factory for agents. Most is open source.
+
 <!-- projects:start -->
 ### Products
 
-- [FreePlanningPoker](https://free-planning-poker.com) — Real-time planning poker for agile teams, free and without signup.
+| Project&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | Now |
+|-|-|-|
+| **[Free Planning Poker](https://free-planning-poker.com)**<br><sub>[Code](https://github.com/jkrumm/free-planning-poker)</sub> | Straightforward sprint planning poker. No sign-up, unlimited votes.<br><sub>Open a room, share the link, everyone picks a card and all turn at once. Free, open source, no ads.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com), shipped with [RollHook](https://rollhook.com)</sub> | **20k**&nbsp;users<br>**173k**&nbsp;votes<br>v8.5.0 |
+| **[ntfy-mac](https://github.com/jkrumm/ntfy-mac)** | Native macOS notifications for your ntfy server.<br><sub>A menu bar app that keeps the stream open, recovers messages missed offline and drops duplicates. A full CLI for scripts and agents.</sub> | v2.4.0 |
+| **[RollHook](https://rollhook.com)**<br><sub>[Code](https://github.com/jkrumm/rollhook)</sub> | Rolling zero-downtime Docker Compose deployments.<br><sub>A small service on your own server. The new container must pass its health check before the old one stops. One Go binary, no config file, no account.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | v1.30.0 |
+| **ShutterFlow** | Photography workflow in one tool: import, cull, back up, publish.<br><sub>A desktop app for people who shoot JPEG plus RAW. Every copy is hash-verified, a culled photo goes to a trash and is never deleted. Free.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com), shipped with [RollHook](https://rollhook.com)</sub> | `building` |
+| **[Iris](https://github.com/jkrumm/iris)** | Native iPhone and Mac voice dictation for your Hermes agent.<br><sub>Speak a memo, the agent acts on it and reports back. It can ask you questions with options and a deadline.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | `personal` |
 
-  A free planning poker app: open a room, share the link, estimate together, no account. Real-time rooms over WebSocket, hidden until the reveal.
+### The stack behind them
 
-  **10k** users · **170k** estimates
+| Project&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | Now |
+|-|-|-|
+| **[Basalt UI](https://basalt-ui.com)**<br><sub>[Code](https://github.com/jkrumm/basalt-ui)</sub> | UI framework for agents. Dashboards, docs and landing pages in one design language.<br><sub>Your agent builds them. Skills, rules and lint keep them rock solid. Web today, native desktop and phone are coming.</sub><br><sub>Shipped with [RollHook](https://rollhook.com)</sub> | `beta` |
+| ↳ **[Basalt Draw](https://draw.basalt-ui.com)**<br>&emsp;<sub>[Code](https://github.com/jkrumm/basalt-ui-draw)</sub> | File-first drawing workspace around Excalidraw, in the Basalt look.<br><sub>Open a folder of .excalidraw files in the browser, or draw in the hosted app, where files stay in your browser. A CLI lets an agent read, change, lint and render each drawing.</sub><br><sub>Shipped with [RollHook](https://rollhook.com)</sub> | `beta` |
+| ↳ **[Basalt Obsidian](https://vault.basalt-ui.com)**<br>&emsp;<sub>[Code](https://github.com/jkrumm/basalt-ui-obsidian)</sub> | Obsidian vaults on the web. Framework-free parser plus React reader components.<br><sub>A parser turns a vault folder into notes, resolved wikilinks, backlinks and tags. React components show them with search, in the basalt-ui look. A demo app works offline.</sub> | `beta` |
+| ↳ **[Basalt Server](https://basalt-ui.com)**<br>&emsp;<sub>[Code](https://github.com/jkrumm/basalt-server)</sub> | Highly opinionated Bun and Elysia servers: Effect, OpenTelemetry, test suite, linting.<br><sub>Installed as npm packages. One command starts a server that passes its checks, another audits an existing one.</sub> |  |
+| **[Agent Workflows](https://github.com/jkrumm/agent-workflows)** | Effective OpenCode agent workflows: research, review, observability, briefings, podcasts, writing.<br><sub>About three dozen typed and evaluated workflows behind one CLI, used by Claude Code, chat agents and scheduled jobs alike.</sub> | `personal` |
+| **[Software Factory](https://software-factory.jkrumm.com)**<br><sub>[Code](https://github.com/jkrumm/software-factory)</sub> | Reference software factory with maximal agent autonomy.<br><sub>You plan and decide. Agents build, ship and verify. Code supervises them.</sub><br><sub>Designed with [Basalt UI](https://basalt-ui.com)</sub> | `personal` |
 
-### Stack
+### Recent releases
 
-- [RollHook](https://rollhook.com) — Zero-downtime rolling deploys for Docker Compose, triggered by webhook.
-
-Everything I build: [jkrumm.com](https://jkrumm.com)
+- [RollHook v1.30.0](https://github.com/jkrumm/rollhook/releases/tag/v1.30.0) · 2026-12-21 · Deploy diagnostics and push tokens
+- [ntfy-mac v2.4.0](https://github.com/jkrumm/ntfy-mac/releases/tag/v2.4.0) · 2026-12-17 · Read below the list
+- [Free Planning Poker v8.5.0](https://github.com/jkrumm/free-planning-poker/releases/tag/8.5.0) · 2026-05-21 · Observability Platform & Monorepo Foundation
 <!-- projects:end -->

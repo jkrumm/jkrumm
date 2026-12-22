@@ -18,6 +18,8 @@ const PROJECTS_URL = 'https://jkrumm.com/projects.json'
 const GITHUB_API = 'https://api.github.com'
 const RECENT = 5
 const NOTE_MAX = 140
+/** What a project does for the ones that use it; a used project without a verb here reads "uses". */
+const VERB: Record<string, string> = { 'basalt-ui': 'designed with', rollhook: 'shipped with', 'software-factory': 'built by' }
 
 export type Figure = { label: string; text: string | null }
 export type Project = {
@@ -32,6 +34,7 @@ export type Project = {
   repo: string | null
   figures: Figure[]
   release: string | null
+  uses?: string[]
 }
 export type Release = { title: string; version: string; date: string; note: string | null; url: string }
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>
@@ -55,58 +58,74 @@ export function parseProjects(data: unknown): Project[] {
 }
 
 const link = (title: string, url: string | null) => (url ? `[${title}](${url})` : title)
-const isFeatured = (p: Project) => p.state === 'live' && p.group === 'product'
+/** A cell of a Markdown table: a pipe or a line break in the record would end it. */
+const cell = (text: string) => text.replaceAll('|', '\\|').replace(/\s*\n\s*/g, ' ')
+/** GitHub sizes a column by its content; the blanks keep a project's name on one line. A title itself stays plain text: presence-sync looks for it. */
+const HEADER = `| Project${'&nbsp;'.repeat(28)} | What it is | Now |`
+/** A version stays on one line in its narrow column. */
+const solid = (text: string) => text.replaceAll(' ', '&nbsp;').replaceAll('-', '&#8209;')
 
-function figures(p: Project): string {
-  return p.figures
-    .filter((f) => f.text)
-    .map((f) => `**${f.text}** ${f.label}`)
-    .join(' · ')
+/** The numbers, the state unless live, and the released version: what a visitor scans the last column for. */
+function facts(p: Project): string {
+  const figures = p.figures.filter((f) => f.text).map((f) => `**${f.text}**&nbsp;${f.label}`)
+  const state = p.state === 'live' ? [] : [`\`${p.state}\``]
+  const version = p.release ? [solid(`v${p.release.replace(/^v/, '')}`)] : []
+  return [...figures, ...state, ...version].join('<br>')
 }
 
-function item(p: Project, children: Map<string, Project[]>, depth: number): string[] {
-  const pad = '  '.repeat(depth)
-  const mark = p.state === 'live' ? '' : ` \`${p.state}\``
-  const out = [`${pad}- ${link(p.title, p.site ?? p.repo)} — ${p.line}${mark}`]
-  if (isFeatured(p)) {
-    if (p.text) out.push('', `${pad}  ${p.text}`)
-    const nums = figures(p)
-    if (nums) out.push('', `${pad}  ${nums}`)
-    if (p.text || nums) out.push('')
+/** "Built with Basalt UI, shipped with RollHook": the record's own `uses`, named by title. */
+function madeWith(p: Project, all: Map<string, Project>): string | null {
+  // A child's parent is the row above it, so naming it again says nothing.
+  const uses = (p.uses ?? []).filter((id) => id !== p.parent).flatMap((id) => all.get(id) ?? [])
+  if (uses.length === 0) return null
+  const phrase = (u: Project) => `${VERB[u.id] ?? 'uses'} ${link(cell(u.title), u.site ?? u.repo)}`
+  const text = uses.map(phrase).join(', ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+function row(p: Project, all: Map<string, Project>, child: boolean): string {
+  const name = `${child ? '↳ ' : ''}**${link(cell(p.title), p.site ?? p.repo)}**`
+  const code = p.site && p.repo ? `<br>${child ? '&emsp;' : ''}<sub>${link('Code', p.repo)}</sub>` : ''
+  const small = [p.text ? cell(p.text) : null, madeWith(p, all)].filter((s) => s !== null)
+  const what = [cell(p.line), ...small.map((s) => `<sub>${s}</sub>`)].join('<br>')
+  return `| ${name}${code} | ${what} | ${facts(p)} |`
+}
+
+function section(heading: string, projects: Project[], all: Map<string, Project>): string[] {
+  const inGroup = new Set(projects.map((p) => p.id))
+  const isChild = (p: Project) => p.parent !== null && inGroup.has(p.parent)
+  const rows: string[] = []
+  const add = (p: Project, child: boolean) => {
+    rows.push(row(p, all, child))
+    for (const c of projects) if (c.parent === p.id) add(c, true)
   }
-  for (const child of children.get(p.id) ?? []) out.push(...item(child, children, depth + 1))
-  return out
+  for (const p of ranked(projects.filter((q) => !isChild(q)))) add(p, false)
+  return rows.length === 0 ? [] : [`### ${heading}`, '', HEADER, '|-|-|-|', ...rows, '']
 }
 
-function section(heading: string, projects: Project[]): string[] {
-  const all = new Set(projects.map((p) => p.id))
-  const children = new Map<string, Project[]>()
-  const roots: Project[] = []
-  for (const p of projects) {
-    if (p.parent && all.has(p.parent)) children.set(p.parent, [...(children.get(p.parent) ?? []), p])
-    else roots.push(p)
-  }
-  if (roots.length === 0) return []
-  return [`### ${heading}`, '', ...roots.flatMap((p) => item(p, children, 0)), ''].filter(
-    (line, i, a) => !(line === '' && a[i - 1] === ''),
-  )
-}
+/** Live before beta before building before personal; inside a state the record's order. */
+const STATES: Project['state'][] = ['live', 'beta', 'building', 'personal']
+const ranked = (projects: Project[]) =>
+  [...projects].sort((a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state))
 
 /** The text between the markers, without the markers. */
 export function render(projects: Project[], releases: Release[]): string {
-  // A child nests only under a parent of its own group; a parent in the other group makes it a root, so no entry is lost.
+  // A child sits under its parent only in its own group; a parent in the other group makes it a root, so no entry is lost.
+  const all = new Map(projects.map((p) => [p.id, p]))
   const group = (name: Project['group']) => projects.filter((p) => p.group === name)
-  const lines = [...section('Products', group('product')), ...section('Stack', group('stack'))]
-  const recent = [...releases].sort((a, b) => b.date.localeCompare(a.date)).slice(0, RECENT)
+  const lines = [
+    ...section('Products', group('product'), all),
+    ...section('The stack behind them', group('stack'), all),
+  ]
+  const recent = [...releases].sort((x, y) => y.date.localeCompare(x.date)).slice(0, RECENT)
   if (recent.length > 0) {
     lines.push('### Recent releases', '')
     for (const r of recent) {
-      lines.push(`- ${link(r.title, r.url)} ${r.version} · ${r.date.slice(0, 10)}${r.note ? ` — ${r.note}` : ''}`)
+      lines.push(`- ${link(`${r.title} ${r.version}`, r.url)} · ${r.date.slice(0, 10)}${r.note ? ` · ${r.note}` : ''}`)
     }
     lines.push('')
   }
-  lines.push('Everything I build: [jkrumm.com](https://jkrumm.com)')
-  return lines.join('\n')
+  return lines.join('\n').trimEnd()
 }
 
 /** Replaces only what lies between the markers; throws unless each marker stands once, start first. */
@@ -132,7 +151,12 @@ export function check(readme: string): void {
 
 function noteOf(body: string | null | undefined): string | null {
   for (const raw of (body ?? '').split('\n')) {
-    const line = raw.replace(/^[\s#>*\-+]+/, '').replace(/\*\*|__|`/g, '').trim()
+    // A changie heading reads "1.30.0 - 2026-12-21 — Title": version and date already stand in the line.
+    const line = raw
+      .replace(/^[\s#>*\-+]+/, '')
+      .replace(/\*\*|__|`/g, '')
+      .replace(/^v?\d+\.\d+\.\d+\s+-\s+\d{4}-\d{2}-\d{2}(\s+—\s+)?/, '')
+      .trim()
     if (line && !/^full changelog/i.test(line)) return line.length > NOTE_MAX ? `${line.slice(0, NOTE_MAX - 1)}…` : line
   }
   return null
