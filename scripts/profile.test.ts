@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdtemp, writeFile, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { END, FIRST_LINE, START, check, parseProjects, releasesOf, render, rewrite, run, type Project } from './profile'
+import { END, FIRST_LINE, START, check, parseProjects, releasesOf, render, rewrite, run, type Project, noteOf } from './profile'
 
 const base = {
   text: '',
@@ -128,12 +128,18 @@ describe('releasesOf', () => {
       return new Response('', { status: 404 })
     }
     const out = await releasesOf(projects, 'https://api.example', 'tok', get)
-    expect(out).toEqual([{ title: 'FreePlanningPoker', version: 'v1.2.0', date: '2026-12-01T00:00:00Z', note: 'What changed', url: 'https://gh/r' }])
+    expect(out).toEqual([{ title: 'FreePlanningPoker', version: 'v1.2.0', date: '2026-12-01T00:00:00Z', note: 'Faster rooms', url: 'https://gh/r' }])
     expect(seen).toEqual(['https://api.example/repos/jkrumm/fpp/releases/tags/v1.2.0', 'https://api.example/repos/jkrumm/fpp/releases/tags/1.2.0'])
   })
 })
 
 describe('release notes', () => {
+  test('a note is the first sentence under the headings, without links and comments', () => {
+    expect(noteOf('## 1.32.3 - 2026-12-23\n\n### Fixed\n\n* Pushing a tag again removes the old image. <!-- upstream: 1 -->\n* More.')).toBe('Pushing a tag again removes the old image.')
+    expect(noteOf('## [3.48.0](https://x) (2026-12-23)\nA list can drop its [menus](https://y). The focus ring draws again.')).toBe('A list can drop its menus.')
+    expect(noteOf('### Fixed\n')).toBeNull()
+  })
+
   test('a changie heading loses its version and date', async () => {
     const get = async () => Response.json({ published_at: '2026-12-01T00:00:00Z', html_url: 'https://gh/r', body: '## 1.2.0 - 2026-12-01 — Faster rooms\n' })
     const [release] = await releasesOf([projects[0]!], 'https://api.example', undefined, get)

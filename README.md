@@ -27,8 +27,8 @@ Building a fully autonomous software factory, with all the pieces within it and 
 
 ### Recent releases
 
-- [Basalt UI v3.48.0](https://github.com/jkrumm/basalt-ui/releases/tag/v3.48.0) · 2026-12-23 · [3.48.0](https://github.com/jkrumm/basalt-ui/compare/v3.47.1...v3.48.0) (2026-12-23)
-- [RollHook v1.32.3](https://github.com/jkrumm/rollhook/releases/tag/v1.32.3) · 2026-12-23 · Fixed
-- [ntfy-mac v2.4.0](https://github.com/jkrumm/ntfy-mac/releases/tag/v2.4.0) · 2026-12-17 · Read below the list
-- [Free Planning Poker v8.5.0](https://github.com/jkrumm/free-planning-poker/releases/tag/8.5.0) · 2026-05-21 · Observability Platform & Monorepo Foundation
+- [Basalt UI v3.48.0](https://github.com/jkrumm/basalt-ui/releases/tag/v3.48.0) · 2026-12-23 · A read-only result list can now drop its column menus and its row tab stop, so a page with a list of results no longer adds keyboard stops…
+- [RollHook v1.32.3](https://github.com/jkrumm/rollhook/releases/tag/v1.32.3) · 2026-12-23 · Pushing a tag again removes the image it named before when no container uses it.
+- [ntfy-mac v2.4.0](https://github.com/jkrumm/ntfy-mac/releases/tag/v2.4.0) · 2026-12-17 · The History window opens a message below the list instead of in a column on the right, and shows no empty pane while nothing is selected.
+- [Free Planning Poker v8.5.0](https://github.com/jkrumm/free-planning-poker/releases/tag/8.5.0) · 2026-05-21 · The largest infrastructure release to date.
 <!-- projects:end -->

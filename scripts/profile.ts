@@ -145,17 +145,21 @@ export function check(readme: string): void {
   markers(readme)
 }
 
-function noteOf(body: string | null | undefined): string | null {
+/** What the release changed, in its own first sentence; without one, the title in the version's heading. */
+export function noteOf(body: string | null | undefined): string | null {
   for (const raw of (body ?? '').split('\n')) {
-    // A changie heading reads "1.30.0 - 2026-12-21 — Title": version and date already stand in the line.
+    if (/^\s*#/.test(raw)) continue
     const line = raw
-      .replace(/^[\s#>*\-+]+/, '')
+      .replace(/<!--.*?-->/g, '')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/^[\s>*\-+]+/, '')
       .replace(/\*\*|__|`/g, '')
-      .replace(/^v?\d+\.\d+\.\d+\s+-\s+\d{4}-\d{2}-\d{2}(\s+—\s+)?/, '')
       .trim()
-    if (line && !/^full changelog/i.test(line)) return line.length > NOTE_MAX ? `${line.slice(0, NOTE_MAX - 1)}…` : line
+    if (!line || /^full changelog/i.test(line)) continue
+    const sentence = line.match(/^.+?[.!?](?=\s+[A-Z]|$)/)?.[0] ?? line
+    return sentence.length > NOTE_MAX ? `${sentence.slice(0, NOTE_MAX - 1).replace(/\s+\S*$/, '')}…` : sentence
   }
-  return null
+  return body?.match(/^#+ .*\d{4}-\d{2}-\d{2}\)?\s+—\s+(.+)$/m)?.[1]?.trim() ?? null
 }
 
 /** The GitHub Release of each project's `release` version; a project GitHub has none for is left out. */
