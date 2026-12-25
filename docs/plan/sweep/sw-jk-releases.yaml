@@ -14,12 +14,12 @@ facts:
     - scripts/profile.ts:120, :156: a note such as "rollhook why <service>" is written unescaped and GitHub drops the word.
     - Makefile:17-19: verify reads the last run only; a paused workflow stays green.
   change: |-
-    Try <repo name>@<version> as the third form. Write < as &lt; in a note. Let verify fail when the workflow is not active.
+    Try <repo name>@<version> as the third form. Write < as &lt; in a note. Let verify fail when gh api repos/jkrumm/jkrumm/actions/workflows/profile.yml --jq .state is not "active".
   acceptance: |-
     - Test cases: a project that answers only on name@version is listed; a project with 404 on all three is left out; <service> survives. The order test stays unchanged.
-    - bun scripts/profile.ts into a copy of the README reports 7 releases (4 before).
+    - Copy scripts/ and README.md into a temp directory and run bun scripts/profile.ts there: it reports 7 releases (4 before).
     - make check and make verify pass.
   decided: |-
-    Five recent releases stay the limit, so older ones move out: the sweep's.
+    Five recent releases stay the limit, so older ones move out, Free Planning Poker 8.5.0 of May among them: the sweep's. The ship names what left the list.
   not: |-
     The layout, the text above the markers, a check of every record field (jkrumm.com parses the record strictly).
