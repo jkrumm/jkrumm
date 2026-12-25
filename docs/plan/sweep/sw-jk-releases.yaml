@@ -1,0 +1,25 @@
+title: "Every project's release reaches the profile, with its whole sentence"
+kind: bug
+prio: 20
+paths:
+  - "scripts/profile.ts"
+  - "scripts/profile.test.ts"
+  - "Makefile"
+facts:
+  why: |-
+    Basalt Server, Basalt Draw and Basalt Obsidian release under name@version tags. The script asks for v1.2.3 and 1.2.3 only, so three of seven releases are missing under Recent releases and the run is green.
+  what: |-
+    Read at e7cd382. A second reader tried to refute each point (sweep, 2026-12-25). Re-check each line before acting and leave out what no longer holds.
+    - scripts/profile.ts:174: the two tag forms. basalt-server .github/workflows/release.yml:68, basalt-ui-draw :69 and basalt-ui-obsidian :68 create <name>@<version>; on 2026-12-25 GitHub answered 200 for basalt-ui-draw@0.4.3 and 404 for v0.4.3.
+    - scripts/profile.ts:120, :156: a note such as "rollhook why <service>" is written unescaped and GitHub drops the word.
+    - Makefile:17-19: verify reads the last run only; a paused workflow stays green.
+  change: |-
+    Try <repo name>@<version> as the third form. Write < as &lt; in a note. Let verify fail when the workflow is not active.
+  acceptance: |-
+    - Test cases: a project that answers only on name@version is listed; a project with 404 on all three is left out; <service> survives. The order test stays unchanged.
+    - bun scripts/profile.ts into a copy of the README reports 7 releases (4 before).
+    - make check and make verify pass.
+  decided: |-
+    Five recent releases stay the limit, so older ones move out: the sweep's.
+  not: |-
+    The layout, the text above the markers, a check of every record field (jkrumm.com parses the record strictly).
