@@ -133,7 +133,34 @@ describe('releasesOf', () => {
   })
 })
 
+describe('releasesOf tag forms', () => {
+  const tagged: Project = { ...base, id: 'draw', title: 'Draw', line: 'x.', state: 'beta', group: 'stack', repo: 'https://github.com/jkrumm/basalt-ui-draw', release: '0.4.3' }
+  const only = (tag: string) => async (url: string) =>
+    url.endsWith(`/tags/${tag}`) ? Response.json({ published_at: '2026-12-01T00:00:00Z', html_url: 'https://gh/d' }) : new Response('', { status: 404 })
+
+  test('lists a project that answers only on name@version', async () => {
+    const out = await releasesOf([tagged], 'https://api.example', undefined, only('basalt-ui-draw@0.4.3'))
+    expect(out.map((r) => r.version)).toEqual(['v0.4.3'])
+  })
+
+  test('leaves out a project with 404 on all three forms', async () => {
+    const seen: string[] = []
+    const get = async (url: string) => {
+      seen.push(url.split('/tags/')[1]!)
+      return new Response('', { status: 404 })
+    }
+    expect(await releasesOf([tagged], 'https://api.example', undefined, get)).toEqual([])
+    expect(seen).toEqual(['v0.4.3', '0.4.3', 'basalt-ui-draw@0.4.3'])
+  })
+})
+
 describe('release notes', () => {
+  test('a placeholder in a note survives the render', () => {
+    const note = noteOf('* Run `rollhook why <service>` to see why.')
+    const out = render([], [{ title: 'R', version: 'v1.0.0', date: '2026-12-01', note, url: 'https://gh/r' }])
+    expect(out).toContain('Run rollhook why &lt;service> to see why.')
+  })
+
   test('a note is the first sentence under the headings, without links and comments', () => {
     expect(noteOf('## 1.32.3 - 2026-12-23\n\n### Fixed\n\n* Pushing a tag again removes the old image. <!-- upstream: 1 -->\n* More.')).toBe('Pushing a tag again removes the old image.')
     expect(noteOf('## [3.48.0](https://x) (2026-12-23)\nA list can drop its [menus](https://y). The focus ring draws again.')).toBe('A list can drop its menus.')

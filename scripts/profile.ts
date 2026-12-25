@@ -117,7 +117,7 @@ export function render(projects: Project[], releases: Release[]): string {
   if (recent.length > 0) {
     lines.push('### Recent releases', '')
     for (const r of recent) {
-      lines.push(`- ${link(`${r.title} ${r.version}`, r.url)} · ${r.date.slice(0, 10)}${r.note ? ` · ${r.note}` : ''}`)
+      lines.push(`- ${link(`${r.title} ${r.version}`, r.url)} · ${r.date.slice(0, 10)}${r.note ? ` · ${r.note.replaceAll('<', '&lt;')}` : ''}`)
     }
     lines.push('')
   }
@@ -171,7 +171,8 @@ export async function releasesOf(projects: Project[], api: string, token: string
       const slug = p.repo?.match(/^https:\/\/github\.com\/([^/]+\/[^/]+?)\/?$/)?.[1]
       if (!p.release || !slug) return null
       const version = p.release.replace(/^v/, '')
-      for (const tag of [`v${version}`, version]) {
+      const name = slug.slice(slug.indexOf('/') + 1)
+      for (const tag of [`v${version}`, version, `${name}@${version}`]) {
         const res = await get(`${api}/repos/${slug}/releases/tags/${tag}`, { headers })
         if (res.status === 404) continue
         if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${slug} ${tag}`)
