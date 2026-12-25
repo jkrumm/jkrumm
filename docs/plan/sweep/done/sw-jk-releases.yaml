@@ -5,6 +5,8 @@ paths:
   - "scripts/profile.ts"
   - "scripts/profile.test.ts"
   - "Makefile"
+issue: 10874
+outcome: done
 facts:
   why: |-
     Basalt Server, Basalt Draw and Basalt Obsidian release under name@version tags. The script asks for v1.2.3 and 1.2.3 only, so three of seven releases are missing under Recent releases and the run is green.
